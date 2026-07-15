@@ -1,0 +1,42 @@
+---
+import RwaDemo from "../components/RwaDemo";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gaekju - RWA settlement demo</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>GAEKJU / SETTLEMENT TERMINAL</p>
+        <h1>gaekju - RWA settlement demo</h1>
+        <span>Issue, trade, attest NAV, and close one proof-ready batch.</span>
+      </header>
+      <RwaDemo client:load />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root { color-scheme: dark; font-family: "SFMono-Regular", Consolas, monospace; background: #101510; color: #e7e4d4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; background: linear-gradient(135deg, #101510 0%, #182018 100%); }
+  main { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 72px 0; }
+  header { border-left: 3px solid #c9a85c; padding-left: 20px; margin-bottom: 42px; }
+  header p, .rwa-eyebrow { margin: 0 0 10px; color: #c9a85c; font-size: .72rem; letter-spacing: .12em; }
+  h1, h2, p { margin-top: 0; } h1 { margin-bottom: 12px; font-size: clamp(1.9rem, 5vw, 3.4rem); letter-spacing: -.06em; }
+  header span { color: #aeb7aa; }
+  .rwa-demo { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  .rwa-fixture, .rwa-stepper, .rwa-result, .rwa-summary { border: 1px solid #3c4a3d; background: rgba(20, 29, 20, .8); padding: 22px; }
+  .rwa-fixture { grid-column: 1 / -1; } h2 { margin-bottom: 18px; font-size: 1.15rem; } h2 span { color: #aeb7aa; font-size: .8rem; font-weight: 400; }
+  dl { display: grid; gap: 9px; margin: 0; } dl div { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px solid #283329; padding-bottom: 8px; } dt { color: #aeb7aa; } dd { margin: 0; overflow-wrap: anywhere; text-align: right; }
+  .rwa-stepper { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; } .rwa-stepper li { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid #283329; } .rwa-stepper li:last-child { border-bottom: 0; }
+  .rwa-step-index { color: #718171; } .rwa-stepper strong { display: block; } .rwa-stepper p { margin: 4px 0 0; color: #aeb7aa; font-size: .82rem; } .is-complete .rwa-step-index { color: #c9a85c; }
+  button { border: 1px solid #c9a85c; padding: 9px 13px; background: transparent; color: #e7e4d4; cursor: pointer; font: inherit; } button:hover:not(:disabled) { background: #c9a85c; color: #101510; } button:disabled { cursor: not-allowed; opacity: .45; }
+  .rwa-result p:last-child { margin-bottom: 0; } .rwa-status { display: inline-block; margin-bottom: 12px; border: 1px solid currentColor; padding: 5px 9px; font-size: .8rem; } .rwa-status--pending { color: #e7c66b; } .rwa-status--submitted { color: #82c9e8; } .rwa-status--confirmed { color: #93d68d; } .rwa-status--failed, .rwa-error { color: #e5917d; } .rwa-hash { overflow-wrap: anywhere; font-size: .8rem; }
+  @media (max-width: 700px) { main { padding: 40px 0; } .rwa-demo { grid-template-columns: 1fr; } .rwa-stepper li { grid-template-columns: 35px 1fr; } .rwa-stepper button { grid-column: 2; justify-self: start; } dl div { display: block; } dd { margin-top: 4px; text-align: left; } }
+</style>
