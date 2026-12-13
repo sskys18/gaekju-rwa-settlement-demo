@@ -1,10 +1,10 @@
 # Gaekju RWA Settlement Demo
 
-Gaekju is a ZK RWA settlement demo for Korean tokenized securities on GIWA. This repository contains the public Solidity demo, illustrative sequencer and landing integration files, deployment references, and a mock-prover trust model.
+A public Solidity demo of batch-based issuance, delivery-versus-payment transfers, and NAV updates for tokenized-asset workflows on GIWA Sepolia. The repository demonstrates contract interactions and batch encoding. It is not a production RWA platform.
 
-## GIWA Sepolia deployment
+## Recorded GIWA Sepolia deployments
 
-All contracts below are deployed on GIWA Sepolia (chain ID `91342`) and verified in the explorer.
+The repository records the following contracts on GIWA Sepolia, chain ID `91342`:
 
 | Contract | Address |
 | --- | --- |
@@ -15,29 +15,50 @@ All contracts below are deployed on GIWA Sepolia (chain ID `91342`) and verified
 | MockAlwaysValidVerifier | [`0xced861089180c347516ff11589561169556167ae`](https://sepolia-explorer.giwa.io/address/0xced861089180c347516ff11589561169556167ae) |
 | MockUSDC | [`0xf3e34da14c36765e607ee0859bcb7ecda77d82a6`](https://sepolia-explorer.giwa.io/address/0xf3e34da14c36765e607ee0859bcb7ecda77d82a6) |
 
-Live settlement receipts: [fixture transaction](https://sepolia-explorer.giwa.io/tx/0x3eacfff64a161f0bcce1cfe476ee79d9512252b45ea68159753d0a0ecb4f894b) and [sequencer-driven transaction](https://sepolia-explorer.giwa.io/tx/0xdd1019a867ef6b9203d9b160321d4e48ee28db2238dd584ec0c8520d1c13f9dc).
+Recorded settlement receipts: [fixture transaction](https://sepolia-explorer.giwa.io/tx/0x3eacfff64a161f0bcce1cfe476ee79d9512252b45ea68159753d0a0ecb4f894b) and [sequencer-driven transaction](https://sepolia-explorer.giwa.io/tx/0xdd1019a867ef6b9203d9b160321d4e48ee28db2238dd584ec0c8520d1c13f9dc).
 
-## How it works
+These addresses identify demo contracts and mock assets on a test network. They are not production deployments or evidence of a regulated offering.
 
-`Settlement.applyBatch` derives custody and holdings deltas from semantic issuance fills, trades, and NAV updates in an RWA batch blob. The demo uses `MockAlwaysValidVerifier` in place of an SP1 verifier, so verifier acceptance is a demonstration trust assumption, not a production proof guarantee. Batch integrity is bound to `chainId`, `address(this)`, and the encoded blob; the contract also checks semantic-array counts against the header before applying the batch.
+## Architecture and batch flow
 
-## Build and run
+The public contract surface is in `contracts/src/`. A batch is represented by `RwaBatchBlob`: a header plus issuance fills, trades, and NAV updates. A caller with `SEQUENCER_ROLE` submits the proof bytes and batch to `Settlement.applyBatch`.
+
+```text
+Illustrative sequencer or fixture
+  | RwaBatchBlob + proof bytes
+  v
+Settlement.applyBatch
+  | verifier input = chain ID, Settlement address, hash of encoded batch
+  | consecutive batch nonce and header counts checked
+  +--> issuance: Vault cash transfer + Holdings issue
+  +--> trade: Vault cash transfer + Holdings transfer
+  +--> NAV update: OracleAdapter records update
+```
+
+`Settlement` domain-separates the verifier input with `block.chainid` and `address(this)`, and hashes the encoded batch. It checks that the batch nonce is the next nonce and that the header's issuance, trade, and NAV counts match the corresponding arrays. Issuance and trade cash legs are internal Vault transfers; holdings are updated by the separate `Holdings` contract. NAV entries are passed to `OracleAdapter`.
+
+The sequencer and landing-page files under `crates/gaekju-sequencer/` and `landing/` are illustrative integration excerpts, not standalone Rust or web applications.
+
+## Demo trust model and limits
+
+The deployed verifier is `MockAlwaysValidVerifier`. It accepts proof submissions for demonstration and does not establish that the batch was correctly computed. The contract forms verifier input from the chain ID, Settlement address, and encoded batch hash, and performs nonce and count checks. With an always-valid mock verifier, those checks do not provide proof security or establish that the state transition is valid. A real SP1 proof system is not included.
+
+The implementation also explicitly leaves post-state-root continuity out of scope. A monotonically increasing batch nonce and matching array counts are not substitutes for proving the state transition. The repository does not include production proof generation or verifier integration, regulated securities issuance, legal ownership records, custody, KYC/AML, compliance workflows, production operator infrastructure, or an investment product. The testnet deployment is unaudited and must not be used with real assets.
+
+## Build and test
+
+Requirements: Foundry and Solidity 0.8.28. Run the contract commands from the `contracts/` directory:
 
 ```sh
 cd contracts
-forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts-upgradeable --no-git
 forge build
 forge test
 ```
 
-`crates/gaekju-sequencer/src/` and `landing/src/` are illustrative integration excerpts, not standalone Rust or web applications.
-
-## Demo scope and non-goals
-
-This is a public technical demo of RWA settlement semantics and deployment artifacts. It uses a mock prover/verifier and does not provide production proof generation, securities issuance, custody, compliance workflows, operator infrastructure, or investment functionality.
+The tests exercise the local contract and batch semantics. They do not validate a production proof system or regulated settlement process.
 
 ## Further reading
 
 - [RWA settlement one-pager](docs/rwa-settlement-onepager.md)
-- [Gasok pitch deck (PDF)](docs/gaekju-gasok-pitch.pdf)
+- [Gasok pitch deck](docs/gaekju-gasok-pitch.pdf)
 - [Team](TEAM.md)
